@@ -24,6 +24,17 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
+
+    const blogCollections = client.db("blogsDB").collection("blogs")
+    app.post('/blogs', async(req, res)=>{
+        const query = req.body;
+        const result = await blogCollections.insertOne(query);
+        res.send(result)
+    })
+
+
+
+
     await client.connect();
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
