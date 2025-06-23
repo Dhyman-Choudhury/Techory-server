@@ -26,6 +26,7 @@ async function run() {
 
         const blogCollections = client.db("blogsDB").collection("blogs");
         const wishList = client.db("blogsDB").collection("wishlist");
+        const commentCollection = client.db("blogsDB").collection("comments");
 
         // ✅ GET blogs with optional title query
         app.get('/blogs', async (req, res) => {
@@ -50,14 +51,40 @@ async function run() {
             const result = await blogCollections.insertOne(query);
             res.send(result);
         });
+
         app.post('/wishlist', async (req, res) => {
             const query = req.body;
             const result = await wishList.insertOne(query);
             res.send(result);
         });
 
-        app.get('/wishlist', async (req, res) => {
-            const query = req.query;
+        //comment related apis
+        app.get('/comments', async (req, res) => {
+            const comment = req.body;
+            const result = await commentCollection.find(comment).toArray();
+            res.send(result);
+        });
+        app.post('/comments', async (req, res) => {
+            const comment = req.body;
+            const result = await commentCollection.insertOne(comment);
+            res.send(result);
+        });
+
+    //      app.get('/plants/email/:email', async (req, res) => {
+    //   try {
+    //     const email = req.params.email;
+    //     const query = { email: email }; // match your DB field 'email'
+    //     const plants = await plantsCollection.find(query).toArray(); // get array of plants
+    //     res.send(plants);
+    //   } catch (error) {
+    //     console.error('Error fetching plants by email:', error);
+    //     res.status(500).send({ error: 'Failed to fetch plants by email' });
+    //   }
+    // });
+
+        app.get('/wishlist/:email', async (req, res) => {
+            const email = req.params.email
+            const query = {userEmail : email};
             const result = await wishList.find(query).toArray();
             res.send(result);
         });
