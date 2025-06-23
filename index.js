@@ -38,6 +38,18 @@ async function run() {
             res.send(result);
         });
 
+        app.get('/blogs/:id', async(req, res)=>{
+            const id= req.params.id;
+            const query = {_id: new ObjectId(id)};
+            const result = await blogCollections.findOne(query);
+            res.send(result)
+        })
+        // POST blog
+        app.post('/blogs', async (req, res) => {
+            const query = req.body;
+            const result = await blogCollections.insertOne(query);
+            res.send(result);
+        });
        
 
         await client.db("admin").command({ ping: 1 });
