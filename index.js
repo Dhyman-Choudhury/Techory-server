@@ -50,6 +50,12 @@ async function run() {
             const result = await blogCollections.insertOne(query);
             res.send(result);
         });
+        app.post('/wishlist', async (req, res) => {
+            const query = req.body;
+            const result = await wishList.insertOne(query);
+            res.send(result);
+        });
+
        
 
         await client.db("admin").command({ ping: 1 });
