@@ -38,9 +38,9 @@ async function run() {
             res.send(result);
         });
 
-        app.get('/blogs/:id', async(req, res)=>{
-            const id= req.params.id;
-            const query = {_id: new ObjectId(id)};
+        app.get('/blogs/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
             const result = await blogCollections.findOne(query);
             res.send(result)
         })
@@ -59,6 +59,20 @@ async function run() {
         app.get('/wishlist', async (req, res) => {
             const query = req.query;
             const result = await wishList.find(query).toArray();
+            res.send(result);
+        });
+
+        app.get('/wishlist/:id', async (req, res) => {
+            const blogId = req.params.id;
+            const query = { blogId: blogId };
+            const exists = await wishList.findOne(query);
+            res.send({ exists: !!exists });
+        });
+
+        app.delete('/wishlist/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+            const result = await wishList.deleteOne(query);
             res.send(result);
         });
 
