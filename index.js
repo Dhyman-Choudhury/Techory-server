@@ -3,11 +3,12 @@ const cors = require('cors');
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
 const admin = require("firebase-admin")
-const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('utf8')
+const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('utf8');
 const serviceAccount = JSON.parse(decoded);
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount)
 });
+
 
 const app = express();
 const port = process.env.POST || 3000;
@@ -68,8 +69,9 @@ async function run() {
     const blogCollections = client.db("blogsDB").collection("blogs");
     const wishList = client.db("blogsDB").collection("wishlist");
     const commentCollection = client.db("blogsDB").collection("comments");
+    const newsletterCollection = client.db("blogsDB").collection("newsletter");
 
-    // ✅ GET blogs with optional title query
+    //  GET blogs with optional title query
     app.get('/blogs', async (req, res) => {
       const { title } = req.query;
       let query = {};
@@ -151,6 +153,42 @@ async function run() {
       const result = await wishList.deleteOne(query);
       res.send(result);
     });
+     // POST: Add new subscriber
+    app.post('/newsletter', async (req, res) => {
+      try {
+        const { name, email } = req.body;
+        if (!name || !email) {
+          return res.status(400).json({ message: 'Name and email are required.' });
+        }
+
+        const existing = await newsletterCollection.findOne({ email });
+        if (existing) {
+          return res.status(409).json({ message: 'This email is already subscribed.' });
+        }
+
+        const result = await newsletterCollection.insertOne({
+          name,
+          email,
+          subscribedAt: new Date(),
+        });
+
+        res.status(201).json({ insertedId: result.insertedId });
+      } catch (error) {
+        console.error('Error adding subscriber:', error);
+        res.status(500).json({ message: 'Internal server error' });
+      }
+    });
+
+    // GET: Retrieve all subscribers
+    app.get('/newsletter', async (req, res) => {
+      try {
+        const subscribers = await newsletterCollection.find().toArray();
+        res.status(200).json(subscribers);
+      } catch (error) {
+        console.error('Error fetching subscribers:', error);
+        res.status(500).json({ message: 'Internal server error' });
+      }
+    });
 
     // await client.db("admin").command({ ping: 1 });
     // console.log("Pinged your deployment. You successfully connected to MongoDB!");
@@ -161,7 +199,7 @@ async function run() {
 run().catch(console.dir);
 
 app.get('/', (req, res) => {
-  res.send('Blog post cooking');
+  res.send('Blog post wer is running');
 });
 
 app.listen(port, () => {
